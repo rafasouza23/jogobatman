@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enigma do Charada - Flexbox Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Tema Charada (Verde e Roxo) --- */
+        :root {
+            --riddler-green: #388E3C; /* Verde escuro */
+            --riddler-purple: #7B1FA2; /* Roxo escuro */
+            --riddler-light: #C8E6C9; /* Verde bem claro (quase branco) */
+            --gotham-black: #0d0d0d;
+            --success-color: #4CAF50;
+            --error-color: #D32F2F;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            /* Fundo com as cores do Charada */
+            background: linear-gradient(135deg, var(--gotham-black) 0%, var(--riddler-purple) 100%);
+            color: var(--riddler-light);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--riddler-green); /* Título em verde */
+            text-shadow: 0 0 10px var(--riddler-purple);
+            text-transform: uppercase;
+        }
+        
+        h2 {
+            font-size: 1.1rem;
+            color: var(--riddler-light);
+            font-weight: 400;
+        }
+
+        #quiz-container {
+            max-width: 650px;
+            margin: auto;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid var(--riddler-green);
+            box-shadow: 0 0 25px rgba(56, 142, 60, 0.5); /* Sombra verde */
+        }
+        
+        #riddler-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 8px;
+            margin: 0 auto 20px auto;
+            display: block;
+            border: 3px solid var(--riddler-purple);
+        }
+
+        .question {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin: 20px 0;
+            color: var(--riddler-light);
+            border-bottom: 1px dashed var(--riddler-green);
+            padding-bottom: 10px;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            padding: 15px;
+            border: 2px solid var(--riddler-green); /* Borda verde */
+            border-radius: 5px;
+            background: var(--riddler-purple); /* Fundo roxo */
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        button:hover {
+            background: var(--riddler-green); /* Hover verde */
+            color: var(--gotham-black);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #feedback.success {
+            color: var(--success-color);
+        }
+
+        #feedback.error {
+            color: var(--error-color);
+        }
+        
+        .answer-correct {
+            background: var(--success-color) !important;
+            color: #fff !important;
+            border-color: #fff !important;
+        }
+        
+        .answer-wrong {
+            background: var(--error-color) !important;
+            color: #fff !important;
+            border-color: #fff !important;
+        }
+
+        #next-btn {
+            display: none;
+            margin-top: 25px;
+            padding: 15px;
+            background: var(--riddler-green);
+            color: var(--gotham-black);
+            font-weight: bold;
+            border: none;
+            text-transform: uppercase;
+        }
+        
+        #next-btn:hover {
+            background: #5CB85C;
+        }
+
+        #score-container {
+            display: none;
+            margin-top: 20px;
+            padding: 30px;
+            background: #1a1a1a;
+            border: 2px solid var(--riddler-green);
+            border-radius: 15px;
+        }
+        
+        #final-score {
+            font-size: 1.8rem;
+            color: var(--riddler-green);
+            margin-bottom: 20px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        #score-container button {
+            background: var(--riddler-purple);
+            border-color: var(--riddler-light);
+        }
+        
+        #score-container button:hover {
+            background: var(--riddler-green);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Os Enigmas do Charada</h1>
+        <h2>O teste final de Flexbox. Você está à altura, Batman?</h2>
+    </header>
+    
+    <div id="quiz-container">
+        <img id="riddler-image" src="https://i.redd.it/8bcauw920frc1.jpeg" alt="Charada Pensa">
+        
+        <p id="question" class="question"></p>
+        <div id="answers" class="answers"></div>
+        
+        <p id="feedback"></p>
+        <button id="next-btn">Próxima Pergunta (Riddle Solved!)</button>
+    </div>
+
+    <div id="score-container">
+        <p id="final-score"></p>
+        <button onclick="location.reload()">Recomeçar o Enigma</button>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Qual propriedade usamos para alinhar itens no **eixo PRINCIPAL** do flexbox?",
+                answers: ["align-items", "justify-content", "flex-direction", "order"],
+                correct: 1,
+                explanation: "O **justify-content** controla a distribuição e o alinhamento dos itens ao longo do eixo principal (horizontal por padrão)."
+            },
+            {
+                question: "Qual é o valor padrão de 'flex-direction' que orienta os itens horizontalmente?",
+                answers: ["column", "row", "row-reverse", "column-reverse"],
+                correct: 1,
+                explanation: "O valor **row** (linha) é o padrão, alinhando os itens da esquerda para a direita."
+            },
+            {
+                question: "Para centralizar um item perfeitamente, usamos:",
+                answers: [
+                    "justify-content: center; align-items: center;",
+                    "flex-wrap: wrap; align-items: flex-end;",
+                    "order: 1; align-content: center;",
+                    "align-items: stretch; justify-content: flex-start;"
+                ],
+                correct: 0,
+                explanation: "Usar **justify-content: center** e **align-items: center** centraliza o item nos eixos horizontal e vertical, respectivamente."
+            },
+            {
+                question: "Qual valor de 'align-items' faz os itens ocuparem toda a altura disponível do container?",
+                answers: ["flex-start", "center", "stretch", "baseline"],
+                correct: 2,
+                explanation: "O valor **stretch** (esticar) é o padrão e faz com que os itens preencham o eixo transversal (altura, se for row)."
+            },
+            {
+                question: "Qual propriedade define se os itens vão quebrar linha (wrap) em um container flexbox?",
+                answers: ["flex-flow", "flex-wrap", "order", "align-self"],
+                correct: 1,
+                explanation: "A propriedade **flex-wrap** (quebrar linha) controla se os itens devem ou não ser forçados a uma única linha."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionEl = document.getElementById('question');
+        const answersEl = document.getElementById('answers');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreContainer = document.getElementById('score-container');
+        const finalScore = document.getElementById('final-score');
+        const riddlerImg = document.getElementById('riddler-image');
+
+        function loadQuestion() {
+            feedbackEl.textContent = '';
+            feedbackEl.className = '';
+            nextBtn.style.display = 'none';
+            answersEl.innerHTML = '';
+            riddlerImg.style.opacity = 1; // Garante que a imagem esteja visível
+            
+            // Reabilita todos os botões no container do quiz
+            answersEl.querySelectorAll('button').forEach(btn => btn.disabled = false);
+
+            const q = quizData[currentQuestion];
+            questionEl.innerHTML = `**${q.question}**`; // Uso de innerHTML para negrito
+            
+            // Adiciona a imagem, se for a primeira pergunta
+            if (currentQuestion === 0) {
+                 quizContainer.insertBefore(riddlerImg, questionEl);
+            }
+
+            q.answers.forEach((ans, index) => {
+                const btn = document.createElement('button');
+                btn.textContent = ans;
+                btn.onclick = () => checkAnswer(btn, index);
+                answersEl.appendChild(btn);
+            });
+        }
+
+        function disableButtons() {
+            answersEl.querySelectorAll('button').forEach(btn => btn.disabled = true);
+        }
+
+        function checkAnswer(selectedBtn, selectedIndex) {
+            // Desabilita os botões para evitar cliques múltiplos
+            disableButtons();
+
+            const q = quizData[currentQuestion];
+            const correctBtn = answersEl.children[q.correct];
+
+            if (selectedIndex === q.correct) {
+                // Acertou
+                feedbackEl.innerHTML = `✅ **Você Acertou!** Batman: Mais um enigma resolvido.`;
+                feedbackEl.classList.add("success");
+                selectedBtn.classList.add('answer-correct');
+                score++;
+            } else {
+                // Errou
+                feedbackEl.innerHTML = `❌ **ERROU!** Charada: HA HA HA, um passo em falso, Morcego! <br>A resposta correta era: ${quizData[currentQuestion].answers[q.correct]}`;
+                feedbackEl.classList.add("error");
+                selectedBtn.classList.add('answer-wrong');
+                correctBtn.classList.add('answer-correct'); // Mostra a resposta correta
+            }
+            
+            // Adiciona a explicação ao feedback
+            feedbackEl.innerHTML += `<br><small><strong>Explicação:</strong> ${q.explanation}</small>`;
+
+            nextBtn.style.display = 'block';
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        };
+
+        function endQuiz() {
+            document.getElementById('quiz-container').style.display = 'none';
+            scoreContainer.style.display = 'block';
+            
+            let finalMessage;
+            if (score === quizData.length) {
+                finalMessage = `🦇 PERFEITO! Você acertou todas (${score} de ${quizData.length}). O Charada foi derrotado!`;
+            } else if (score >= quizData.length * 0.6) {
+                finalMessage = `✅ Bom trabalho! Você acertou ${score} de ${quizData.length}. Seu conhecimento de Flexbox está sólido.`;
+            } else {
+                finalMessage = `❓ Você acertou ${score} de ${quizData.length}. O Charada escapou! Estude mais sobre Flexbox.`;
+            }
+            
+            finalScore.innerHTML = finalMessage;
+        }
+
+        // Inicializa o quiz
+        loadQuestion();
+    </script>
+</body>
+</html>

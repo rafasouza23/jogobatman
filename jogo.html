@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Desafio: Abata o Coringa!</title>
+    <style>
+        /* --- ESTILOS GERAIS (TEMA GOTHAM) --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root{
+            --gotham-black:#0d0d0d;
+            --batman-gray:#212121;
+            --bat-signal-yellow:#FEEB3E;
+            --gadget-gray:#424242;
+            --computer-text:#E0E0E0;
+            --computer-green:#00FF41;
+            --danger-red:#d93025;
+            --joker-purple:#9b59b6;
+        }
+
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{
+            font-family:'Roboto',sans-serif;
+            background-image: url(https://external-preview.redd.it/ZPKZt_b5g9iNCH4PWvPC0fHsvdoohdYdYBQD9aP8oKs.png?format=pjpg&auto=webp&s=05cc118bb959fe18da75f33e8d5f5a57ae75cd3a);
+            color:var(--computer-text);
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            min-height:100vh;
+            padding:20px;
+        }
+
+        .game-container{
+            width:100%;
+            max-width:950px;
+            background-color:var(--batman-gray);
+            border:2px solid var(--gadget-gray);
+            box-shadow:0 0 20px rgba(0,0,0,0.8);
+            padding:25px;
+            border-radius:8px;
+            position:relative;
+        }
+
+        h1,h2{font-family:'Orbitron',sans-serif;color:var(--bat-signal-yellow);text-align:center;text-transform:uppercase}
+        h1{letter-spacing:2px;margin-bottom:10px}
+        h2{font-size:1rem;color:var(--computer-text);margin-bottom:25px;font-weight:400}
+
+        p.batman-instructions{
+            text-align:center;font-style:italic;color:#aaa;margin-bottom:30px;border-bottom:1px solid var(--gadget-gray);padding-bottom:20px;
+        }
+
+        .game-layout{display:flex;gap:25px}
+        .controls-panel{
+            flex-basis:40%;
+            background-color:#1a1a1a;padding:20px;border-radius:5px;display:flex;flex-direction:column;justify-content:space-between;
+        }
+        .game-area{flex-basis:60%;display:flex;flex-direction:column}
+        .control-group{margin-bottom:20px}
+        .control-group label{display:block;margin-bottom:10px;font-family:'Orbitron',sans-serif;color:var(--bat-signal-yellow)}
+        .control-group .buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .control-group button{
+            background-color:var(--gadget-gray);color:var(--computer-text);border:1px solid #555;padding:10px;font-family:'Roboto',sans-serif;cursor:pointer;transition:all .2s ease;text-transform:uppercase;
+        }
+        .control-group button:hover{border-color:var(--bat-signal-yellow)}
+        .control-group button.active{background-color:var(--bat-signal-yellow);color:var(--gotham-black);font-weight:bold}
+
+        /* --- ÁREA DO JOGO --- */
+        #flex-arena{
+            width:100%;height:400px;background-color:#000;background-image:
+                linear-gradient(rgba(13,13,13,.8),rgba(13,13,13,.8)),
+                url("https://www.transparenttextures.com/patterns/dark-grid.png");
+            border:2px dashed var(--gadget-gray);border-radius:5px;
+            display:flex;justify-content:flex-start;align-items:flex-start;
+            transition:all .4s ease;position:relative;overflow:hidden;
+        }
+
+        #batarangue{
+            width:80px;height:80px;font-size:4rem;display:flex;align-items:center;justify-content:center;color:var(--bat-signal-yellow);z-index:20;transition:transform .2s ease;
+        }
+
+        #joker-face{
+            width:90px;height:90px;position:absolute;top:0;left:0;z-index:10;transition:transform .25s ease;
+        }
+
+        #joker-face.hit{animation:shake .3s linear 2}
+        @keyframes shake{
+            0% { transform: translate(1px,1px) rotate(0deg);}
+            25% { transform: translate(-1px,-2px) rotate(-1deg);}
+            50% { transform: translate(2px,0px) rotate(1deg);}
+            75% { transform: translate(-2px,2px) rotate(-1deg);}
+            100% { transform: translate(1px,-2px) rotate(0deg);}
+        }
+
+        .feedback-message{text-align:center;font-family:'Orbitron',sans-serif;margin-top:auto;padding-top:15px;border-top:1px dashed var(--gadget-gray);height:80px;font-size:1rem;display:flex;align-items:center;justify-content:center;color:#ccc}
+        .feedback-message.success{color:var(--computer-green)}
+        .feedback-message.error{color:var(--danger-red)}
+
+        .navigation-buttons{display:flex;justify-content:space-between;margin-top:20px;border-top:1px solid var(--gadget-gray);padding-top:20px}
+        .nav-button{background-color:var(--gadget-gray);color:var(--computer-text);padding:10px 20px;font-family:'Orbitron',sans-serif;text-decoration:none;text-transform:uppercase;border-radius:5px;border:1px solid #555;transition:all .3s ease}
+        .nav-button:hover{border-color:var(--bat-signal-yellow);color:var(--bat-signal-yellow)}
+        #next-page-btn{background-color:var(--computer-green);color:var(--gotham-black);font-weight:bold;border:none;display:none}
+        #next-page-btn:hover{background-color:#33ff66;color:var(--gotham-black);box-shadow:0 0 10px var(--computer-green)}
+
+        /* --- VIDAS DO CORINGA (HEARTS) --- */
+        .lives-container{position:absolute;top:20px;left:20px;display:flex;gap:5px;z-index:30}
+        .life-heart{color:var(--danger-red);font-size:1.8rem;animation:pulse 1.5s infinite ease-in-out;text-shadow:0 0 5px rgba(217,48,37,.5)}
+        @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+        .life-heart.lost{color:var(--gadget-gray);animation:none;text-shadow:none}
+
+        .game-status-info{text-align:center;font-family:'Orbitron',sans-serif;color:var(--computer-text);margin-bottom:15px;margin-top:10px;font-size:0.9rem}
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Desafio: Abata o Coringa!</h1>
+            <p class="batman-instructions">"O Coringa está agindo novamente. Use seus conhecimentos de Flexbox para lançar o Batarangue (🦇) e acertá-lo 3 vezes. Objetivo: deixar o Coringa sem corações!"</p>
+        </header>
+
+        <!-- Vidas do Coringa -->
+        <div class="lives-container" id="lives-container"></div>
+
+        <div class="game-layout">
+            <aside class="controls-panel">
+                <div class="game-status-info">
+                    Danos no Coringa: <span id="hits-counter">0</span> de <span id="total-hits">3</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="justify-controls">Justify-Content (Eixo Horizontal)</label>
+                    <div class="buttons" id="justify-controls">
+                        <button data-property="justifyContent" data-value="flex-start" class="active">flex-start</button>
+                        <button data-property="justifyContent" data-value="center">center</button>
+                        <button data-property="justifyContent" data-value="flex-end">flex-end</button>
+                        <button data-property="justifyContent" data-value="space-between">space-between</button>
+                        <button data-property="justifyContent" data-value="space-around">space-around</button>
+                        <button data-property="justifyContent" data-value="space-evenly">space-evenly</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="align-controls">Align-Items (Eixo Vertical)</label>
+                    <div class="buttons" id="align-controls">
+                        <button data-property="alignItems" data-value="flex-start" class="active">flex-start</button>
+                        <button data-property="alignItems" data-value="center">center</button>
+                        <button data-property="alignItems" data-value="flex-end">flex-end</button>
+                    </div>
+                </div>
+
+                <div id="feedback" class="feedback-message">Aguardando seu movimento, Batman.</div>
+            </aside>
+
+            <main class="game-area">
+                <div id="flex-arena">
+                    <div id="batarangue">🦇</div>
+                </div>
+            </main>
+        </div>
+
+        <footer class="navigation-buttons">
+            <a href="index.html" class="nav-button">Voltar ao Treinamento</a>
+            <a href="quiz.html" id="next-page-btn" class="nav-button">Ir para o Quiz Final</a>
+        </footer>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // DOM
+    const arena = document.getElementById('flex-arena');
+    const batarangue = document.getElementById('batarangue');
+    const justifyControls = document.getElementById('justify-controls');
+    const alignControls = document.getElementById('align-controls');
+    const feedback = document.getElementById('feedback');
+    const livesContainer = document.getElementById('lives-container');
+    const hitsCounterSpan = document.getElementById('hits-counter');
+    const totalHitsSpan = document.getElementById('total-hits');
+    const nextPageBtn = document.getElementById('next-page-btn');
+
+    // Jogo
+    const MAX_LIVES = 3;            // vidas do Coringa
+    let currentLives = MAX_LIVES;
+    let hitsCount = 0;
+
+    let currentStyle = { justifyContent: 'flex-start', alignItems: 'flex-start' };
+
+    // Criar imagem do Coringa (fornecida por você)
+    const jokerImg = document.createElement('img');
+    jokerImg.id = 'joker-face';
+    jokerImg.src = 'https://png.pngtree.com/png-vector/20250803/ourmid/pngtree-dark-fusion-batman-with-joker-smile-face-art-png-image_16823487.webp';
+    jokerImg.alt = 'Rosto do Coringa';
+    // Garante que a imagem esteja no DOM antes de medir
+    arena.appendChild(jokerImg);
+
+    // Posições fixas (serão calculadas dinamicamente baseado no tamanho da arena e do coringa)
+    let jokerPositions = [];
+    let currentJokerIndex = -1;
+    let canHit = true;
+
+    function computePositions() {
+        const margin = 12;
+        const arenaW = arena.clientWidth;
+        const arenaH = arena.clientHeight;
+        // fallback sizes caso a imagem ainda não carregue
+        const jW = jokerImg.offsetWidth || 90;
+        const jH = jokerImg.offsetHeight || 90;
+
+        jokerPositions = [
+            // canto superior direito (força uso de justifyContent:flex-end e alignItems:flex-start)
+            { left: Math.max(arenaW - jW - margin, margin), top: margin, justify: 'flex-end', align: 'flex-start' },
+            // meio do container (center + center)
+            { left: Math.round((arenaW - jW)/2), top: Math.round((arenaH - jH)/2), justify: 'center', align: 'center' },
+            // canto inferior esquerdo (flex-start + flex-end)
+            { left: margin, top: Math.max(arenaH - jH - margin, margin), justify: 'flex-start', align: 'flex-end' }
+        ];
+    }
+
+    // Atualiza display dos corações (vidas do Coringa)
+    function updateLivesDisplay() {
+        livesContainer.innerHTML = '';
+        for (let i = 0; i < MAX_LIVES; i++) {
+            const heart = document.createElement('span');
+            heart.classList.add('life-heart');
+            if (i < currentLives) {
+                heart.innerHTML = '❤️';
+            } else {
+                heart.innerHTML = '🖤';
+                heart.classList.add('lost');
+            }
+            livesContainer.appendChild(heart);
+        }
+    }
+
+    function updateHitsDisplay() {
+        hitsCounterSpan.textContent = hitsCount;
+        totalHitsSpan.textContent = MAX_LIVES;
+    }
+
+    // Posiciona o Coringa em uma das 3 posições (aleatória, nunca igual à anterior)
+    function positionJokerRandom() {
+        computePositions();
+        // garante que existam posições válidas
+        if (!jokerPositions.length) return;
+
+        let newIndex;
+        // evita começar na mesma posição anterior
+        do {
+            newIndex = Math.floor(Math.random() * jokerPositions.length);
+        } while (newIndex === currentJokerIndex);
+
+        currentJokerIndex = newIndex;
+        const pos = jokerPositions[currentJokerIndex];
+
+        // aplica posição absoluta (visual)
+        jokerImg.style.left = pos.left + 'px';
+        jokerImg.style.top = pos.top + 'px';
+        jokerImg.dataset.justify = pos.justify;
+        jokerImg.dataset.align = pos.align;
+
+        // feedback
+        feedback.textContent = 'O Coringa apareceu! Mire com precisão.';
+        feedback.classList.remove('success', 'error');
+        canHit = true;
+    }
+
+    // Checa colisão entre batarangue e coringa
+    function isColliding() {
+        const bRect = batarangue.getBoundingClientRect();
+        const jRect = jokerImg.getBoundingClientRect();
+
+        // tolerância para facilitar o acerto
+        const tol = 8;
+
+        const overlapX = (bRect.left + tol) < (jRect.right - tol) && (bRect.right - tol) > (jRect.left + tol);
+        const overlapY = (bRect.top + tol) < (jRect.bottom - tol) && (bRect.bottom - tol) > (jRect.top + tol);
+
+        return overlapX && overlapY;
+    }
+
+    // Testa acerto após mudança no flex
+    function checkHit() {
+        if (!canHit) return;
+        // Atualiza o estilo visual do arena antes de checar
+        // (já aplicado quando o botão foi clicado)
+
+        // Recalcula posições da imagem do Joker caso tamanhos mudem
+        computePositions();
+
+        if (isColliding()) {
+            // golpe válido
+            canHit = false;
+            jokerImg.classList.add('hit');
+            hitsCount++;
+            currentLives--;
+            updateHitsDisplay();
+            updateLivesDisplay();
+
+            feedback.textContent = 'Acertou o Coringa! Ele perdeu um coração!';
+            feedback.classList.remove('error');
+            feedback.classList.add('success');
+
+            // animação e próxima ação
+            if (currentLives <= 0) {
+                feedback.textContent = 'Vitória! O Coringa está sem corações!';
+                // redireciona automaticamente para quiz.html após pequeno delay
+                setTimeout(() => {
+                    window.location.href = 'quiz.html';
+                }, 900);
+            } else {
+                // reposiciona Coringa após curto delay para o próximo acerto
+                setTimeout(() => {
+                    jokerImg.classList.remove('hit');
+                    positionJokerRandom();
+                }, 700);
+            }
+        } else {
+            // não acertou
+            feedback.classList.remove('success');
+            feedback.classList.add('error');
+            feedback.textContent = 'Errou! Ajuste seu Justify ou Align e tente novamente.';
+        }
+    }
+
+    // Handler de clique nos controles (justify / align)
+    function handleControlClick(e) {
+        const btn = e.target;
+        if (!btn || btn.tagName !== 'BUTTON') return;
+
+        const property = btn.dataset.property;
+        const value = btn.dataset.value;
+        if (!property) return;
+
+        // aplica estilo no container (movimenta o batarangue)
+        arena.style[property] = value;
+        currentStyle[property] = value;
+
+        // atualiza classe active
+        const parent = btn.parentElement;
+        parent.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // checa se houve colisão com o Coringa
+        // pequena espera não é necessária pois o browser já calcula layout,
+        // mas usamos requestAnimationFrame para garantir o reflow final
+        requestAnimationFrame(checkHit);
+    }
+
+    // Reseta o jogo para início
+    function resetGame() {
+        currentLives = MAX_LIVES;
+        hitsCount = 0;
+        updateLivesDisplay();
+        updateHitsDisplay();
+
+        // reset controles visuais
+        arena.style.justifyContent = 'flex-start';
+        arena.style.alignItems = 'flex-start';
+        currentStyle.justifyContent = 'flex-start';
+        currentStyle.alignItems = 'flex-start';
+
+        document.querySelectorAll('.control-group button.active').forEach(b => b.classList.remove('active'));
+        document.querySelector('#justify-controls button[data-value="flex-start"]').classList.add('active');
+        document.querySelector('#align-controls button[data-value="flex-start"]').classList.add('active');
+
+        // posiciona coringa (nunca na posição inicial do batarangue)
+        positionJokerRandom();
+    }
+
+    // Garante que posições sejam calculadas após imagem carregar (medidas corretas)
+    function startAfterImageReady() {
+        computePositions();
+        resetGame();
+    }
+
+    // Se a imagem carregar corretamente:
+    if (jokerImg.complete && jokerImg.naturalWidth !== 0) {
+        // imagem já carregada no cache
+        startAfterImageReady();
+    } else {
+        // espera carregar para medir tamanho real
+        jokerImg.addEventListener('load', startAfterImageReady);
+        // fallback (caso carregue muito devagar): tenta após 600ms
+        setTimeout(() => {
+            if (!jokerPositions.length) startAfterImageReady();
+        }, 600);
+    }
+
+    // Recalcular posições se o usuário redimensionar a janela
+    window.addEventListener('resize', () => {
+        computePositions();
+        // reaplica a posição atual do coringa (ajusta left/top)
+        if (currentJokerIndex >= 0 && jokerPositions[currentJokerIndex]) {
+            const p = jokerPositions[currentJokerIndex];
+            jokerImg.style.left = p.left + 'px';
+            jokerImg.style.top = p.top + 'px';
+        }
+    });
+
+    // Listeners dos controles
+    justifyControls.addEventListener('click', handleControlClick);
+    alignControls.addEventListener('click', handleControlClick);
+});
+</script>
+</body>
+</html>
